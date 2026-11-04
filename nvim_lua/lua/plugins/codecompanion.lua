@@ -10,7 +10,7 @@ return {
     opts = {
       interactions = {
         chat = {
-          adapter = 'abacus',
+          adapter = 'openrouter',
           tools = {
             ['run_command'] = {
               opts = {
@@ -20,7 +20,7 @@ return {
           },
         },
         inline = {
-          adapter = 'abacus',
+          adapter = 'openrouter',
         },
         shared = {
           keymaps = {
@@ -42,17 +42,10 @@ return {
           --   proxy = 'http://127.0.0.1:8080',
           --   allow_insecure = true,
           -- },
-          abacus = function()
-            return require('codecompanion.adapters').extend('openai_compatible', {
-              env = {
-                url = 'https://routellm.abacus.ai',
-                api_key = 'ABACUS_API_KEY',
-                chat_url = '/v1/chat/completions',
-              },
+          openrouter = function()
+            return require('codecompanion.adapters').extend('openrouter', {
               schema = {
-                model = {
-                  default = 'gpt-5.6-luna',
-                },
+                preset = { default = 'email-copywriter' },
               },
             })
           end,
