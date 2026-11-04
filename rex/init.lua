@@ -5,7 +5,7 @@ rex.action({
   title = "Open Scrollback in Pager",
   run = function(ctx, args)
     local terminal = "com.superlogical.terminal"
-    local res, err = rex.block.call(terminal, "format", { trim = true })
+    local res, err = rex.block.call(terminal, "format", { format = "vt", trim = true, unwrap = true })
     if not res or not res.content then
       return
     end
@@ -27,7 +27,7 @@ rex.action({
           command = {
             "sh",
             "-c",
-            string.format("nvim -R -c 'normal G' %s && rm -f %s", tmp, tmp),
+            string.format("less -R +G %s && rm -f %s", tmp, tmp),
           },
         },
       }),
