@@ -1,0 +1,108 @@
+(version 1)
+
+; Deny everything by default
+(deny default)
+
+; --------------------------------------------------
+; Process / signal basics
+; --------------------------------------------------
+(allow process*)
+(allow signal (target same-sandbox))
+(allow sysctl-read)
+(allow mach-lookup)
+
+; --------------------------------------------------
+; Metadata (required for getcwd, path resolution, etc.)
+; --------------------------------------------------
+(allow file-read-metadata)
+
+; --------------------------------------------------
+; System paths required to execute binaries & load libraries
+; --------------------------------------------------
+(allow file-read*
+  (subpath "/usr")
+  (subpath "/bin")
+  (subpath "/sbin")
+  (subpath "/System")
+  (subpath "/Library")
+  (subpath "/opt")                 ; Homebrew, etc.
+  (subpath "/dev")
+  (subpath "/private/etc")
+  (subpath "/private/var")
+  (subpath "/private/tmp")
+  (subpath "/tmp")
+  ; Root-level symlinks that macOS uses for path resolution
+  (literal "/")
+  (literal "/private")
+  (literal "/var")
+  (literal "/etc")
+  (literal "/tmp")
+)
+
+; --------------------------------------------------
+; Current working directory – full read + write
+; --------------------------------------------------
+(allow file-read* file-write*
+  (subpath (param "WORKDIR"))
+)
+
+; --------------------------------------------------
+; Temporary directories
+; --------------------------------------------------
+(allow file-write*
+  (subpath "/tmp")
+  (subpath "/private/tmp")
+  (subpath "/private/var/folders")
+  (literal "/dev/null")
+  (literal "/dev/tty")
+)
+
+; Allow ioctl on the current terminal device
+(allow file-ioctl
+  (literal (param "TTY"))
+)
+
+; --------------------------------------------------
+; uv + managed Python  (the important part)
+; --------------------------------------------------
+
+; 1. uv binary itself (standalone installer or Homebrew)
+(allow file-read*
+  (subpath (string-append (param "HOME") "/.local/bin"))   ; standalone + python* shims
+  (subpath "/opt/homebrew/bin")                            ; Homebrew Apple Silicon
+  (subpath "/usr/local/bin")                               ; Homebrew Intel
+  (subpath "/Users/adam/.local/bin/")                      ; User specific
+  (subpath "/Users/adam/.cargo/bin/")                      ; User specific
+  (subpath "/Users/adam/bin/")                             ; User specific
+)
+
+; 2. uv-managed Python installations
+(allow file-read*
+  (subpath (string-append (param "HOME") "/.local/share/uv"))
+)
+
+; 3. uv cache (needed by `uv run`, `uv sync`, package resolution, etc.)
+(allow file-read* file-write*
+  (subpath (string-append (param "HOME") "/.cache/uv"))
+  (subpath (string-append (param "HOME") "/.cache/opencode"))
+  (subpath (string-append (param "HOME") "/.venv"))
+)
+
+; 4. opencode related
+(allow file-write* file-read*
+  (subpath (string-append (param "HOME") "/.config/opencode"))
+  (subpath (string-append (param "HOME") "/.local/share/opencode"))
+  (subpath (string-append (param "HOME") "/.local/share/opentui"))
+  (subpath (string-append (param "HOME") "/.local/state/opencode"))
+)
+
+(allow file-read*
+  (literal (string-append (param "HOME") "/.zshenv"))
+)
+
+; --------------------------------------------------
+; Network (required if uv needs to download packages / Python)
+; Comment out the next line if you want offline-only
+; --------------------------------------------------
+; (deny network*)
+(allow network*)

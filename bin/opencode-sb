@@ -1,0 +1,11 @@
+#!/usr/local/bin/bash
+
+script_dir="$(cd -P -- "$(dirname -- "$(realpath "${BASH_SOURCE[0]}")")" && pwd)"
+TTY_PATH="$(tty)" || exit 1
+
+sandbox-exec \
+  -f "$script_dir/../sandbox-exec-cwd-uv.sb" \
+  -D WORKDIR="$(pwd)" \
+  -D HOME="$HOME" \
+  -D "TTY=$TTY_PATH" \
+  opencode $@

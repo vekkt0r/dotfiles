@@ -1,0 +1,9 @@
+#!/usr/local/bin/bash
+
+script_dir="$(cd -P -- "$(dirname -- "$(realpath "${BASH_SOURCE[0]}")")" && pwd)"
+
+sandbox-exec \
+  -f "$script_dir/../sandbox-exec-cwd-uv.sb" \
+  -D WORKDIR="$(pwd)" \
+  -D HOME="$HOME" \
+  /usr/local/bin/bash $@
