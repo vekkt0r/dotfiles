@@ -76,9 +76,12 @@
   (subpath "/Users/adam/bin/")                             ; User specific
 )
 
-; 2. uv-managed Python installations
-(allow file-read*
+; 2. uv-managed Python installations, allow write (Blender MCP)
+(allow file-read* file-write*
   (subpath (string-append (param "HOME") "/.local/share/uv"))
+  (subpath (string-append (param "HOME") "/.local/share/uv"))
+  (subpath "/usr/local/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/")
+  (subpath "/usr/local/Cellar/python@3.11/3.11.14_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/__pycache__")
 )
 
 ; 3. uv cache (needed by `uv run`, `uv sync`, package resolution, etc.)
@@ -94,11 +97,57 @@
   (subpath (string-append (param "HOME") "/.local/share/opencode"))
   (subpath (string-append (param "HOME") "/.local/share/opentui"))
   (subpath (string-append (param "HOME") "/.local/state/opencode"))
+  (subpath "/Users/adam/.android")                      ; User specific
 )
+
+;; 5. Allow adb to communicate with USB devices via IOKit
+(allow iokit-open
+    (iokit-user-client-class "AppleUSBHostInterfaceUserClient"))
+
+;; 6. Allow adb to access the system notification center shared memory segment
+(allow ipc-posix-shm-read-data
+    (ipc-posix-name "apple.shm.notification_center"))
+
+;; Allow adb to open routing sockets to check network interface state
+(allow system-socket (socket-domain AF_ROUTE))
+
+;; Allow Java to read global, system-wide user preferences
+(allow user-preference-read
+    (preference-domain "kcfpreferencesanyapplication")
+    (preference-domain "com.apple.AppleMultilingualTrackpad") ; Common JVM UI checks
+    (preference-domain "com.apple.universalaccess"))          ; Accessibility features
+
+(allow ipc-posix-shm-read-data
+    (ipc-posix-name "apple.cfprefs.501v1")
+    (ipc-posix-name "apple.cfprefs.daemonv1"))
+
+;; 2. Allow QEMU Graphics Acceleration & Framebuffer Access
+(allow iokit-open
+    (iokit-user-client-class "IOSurfaceRootUserClient")
+    (iokit-user-client-class "IGAccelDevice"))
+
+;; 3. Allow QEMU Hypervisor/Virtualization Framework Networking
+;; Resolves domain:32 (AF_VSOCK) type:2 (SOCK_DGRAM) protocol:2
+(allow system-socket (socket-domain 32))
+
+;; Allow the Java runtime to register its execution CPU type during bootstrap
+(allow sysctl-write
+    (sysctl-name "kern.grade_cputype"))
 
 (allow file-read*
   (literal (string-append (param "HOME") "/.zshenv"))
 )
+
+;; Ghidra
+(allow file-read* file-write*
+  (subpath (string-append (param "HOME") "/.ghidra/"))
+)
+
+;; Blender MCP
+(allow file-read* file-write*
+  (subpath (string-append (param "HOME") "/.config/blender-mcp/"))
+)
+
 
 ; --------------------------------------------------
 ; Network (required if uv needs to download packages / Python)
