@@ -4,6 +4,11 @@ rex.action({
   name = "copy_mode",
   title = "Open Scrollback in Pager",
   run = function(ctx, args)
+    -- Leave copy mode first, so the keys typed in less reach less. Queued
+    -- calls run after this returns; there may be no client when run from the
+    -- CLI, which makes the queue fail rather than the pager.
+    pcall(rex.client.queue, "pane.copy_mode.exit")
+
     local terminal = "com.superlogical.terminal"
     local res, err = rex.block.call(terminal, "format", { format = "vt", trim = true, unwrap = true })
     if not res or not res.content then
@@ -38,7 +43,11 @@ rex.action({
   end,
 })
 
-rex.bind("ctrl+x>[", "copy_mode")
+-- Scrollback is Rex's copy mode: ctrl+x [ enters it, and hjkl, v, y, /, q
+-- and Escape are its own defaults. Only e is ours: it opens the scrollback in
+-- a pager instead of copy mode's move-to-word-end, which stays on shift+e.
+rex.bind("ctrl+x>[", "pane.copy_mode.enter")
+rex.bind("copy/e", "copy_mode")
 
 local function find_pane_rect(node, target_id)
   if not node then

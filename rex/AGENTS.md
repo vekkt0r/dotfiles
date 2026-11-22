@@ -1,0 +1,10 @@
+# Rex Configuration Notes
+
+- Official docs: <https://www.superlogical.com/rex/docs>. Pages are available as Markdown by adding `.md`; use <https://www.superlogical.com/rex/docs/llms-full.txt> for the full docs and `/search.json?q=...` to search.
+- Rex configuration is Lua 5.1, normally at `~/.config/rex/init.lua`. Validate with `rex config check init.lua`, reload with `rex config reload`, and inspect effective bindings/actions with `rex keymap` and `rex actions`.
+- Verify client actions against the running app: `rex client inspect <client-id>` or `rex keymap`. Docs may list actions that are unavailable in the installed update channel (for example, some scroll actions are Bleeding Edge only).
+- For method arguments and current server behavior, use `rex api describe METHOD` and `rex api describe com.superlogical.terminal.METHOD`; Rex's live API schema is more reliable than assuming a documented method has identical requirements across versions.
+- `com.superlogical.terminal.format` accepts `format = "text"`, `"html"`, or `"vt"`; `unwrap = true` joins soft-wrapped lines. `com.superlogical.terminal.size` reports grid and cell pixel dimensions.
+- `session.new_layer` requires `bounds`, `layout`, and a session context. Bounds are normalized to the window; derive a focused split's rectangle from `rex.session.view{}` if the layer should cover only that pane. `options.size` sets the new terminal's initial grid/cell metrics; it does not necessarily control the app's rendered font size.
+- Scrollback is Rex's built-in copy mode (`shift+cmd+c`, or `ctrl+x>[` here). It moves by line, selects with `v`/`shift+v`/`ctrl+v`, and yanks with `y`/`enter`; don't rebind its keys, they are defaults in the `copy` key table. `copy/e` is the only override, and `copy_mode` opens the pager after queuing `pane.copy_mode.exit` so `less` gets the keys.
+- The standalone `thumbs` crate binary (tested at 0.7.1) panics when run with Rex's PTY/socket setup; `tmux-thumbs` is the tmux wrapper and also requires tmux. The current quick-hints action uses `hints.py` instead.
