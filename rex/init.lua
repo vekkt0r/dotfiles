@@ -48,6 +48,8 @@ rex.action({
 -- a pager instead of copy mode's move-to-word-end, which stays on shift+e.
 rex.bind("ctrl+x>[", "pane.copy_mode.enter")
 rex.bind("copy/e", "copy_mode")
+rex.bind("copy/[", "client.prompt.previous")
+rex.bind("copy/]", "client.prompt.next")
 
 local function find_pane_rect(node, target_id)
   if not node then
